@@ -1,0 +1,26 @@
+version: "3.9"
+
+# Note: ChromaDB runs embedded (no separate service needed).
+# To pull required models after starting Ollama:
+#   docker exec -it rag-devops-ollama ollama pull nomic-embed-text
+#   docker exec -it rag-devops-ollama ollama pull llama3.2
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-devops-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  ollama_models:
+    driver: local
